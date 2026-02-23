@@ -4,7 +4,7 @@ import numpy as np
 import random
 import argparse
 from torch.utils.data import DataLoader, Subset
-from pytorch_lightning import Trainer 
+from pytorch_lightning import Trainer, seed_everything
 from pytorch_lightning.loggers import TensorBoardLogger 
 from pytorch_lightning.callbacks import ModelCheckpoint 
 
@@ -13,11 +13,6 @@ from src.model import ZS_SBIR
 from src.utils import get_all_categories
 
 def get_datasets(opts, subset_ratio=0.2):
-    seed = 42
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed(seed)
     
     train_dataset = TrainDataset(opts)
     val_sketch = ValidDataset(opts, mode='sketch')
@@ -62,6 +57,8 @@ if __name__ == "__main__":
     parser.add_argument("--gamma", type=float, default=0.1)
     parser.add_argument("--beta", type=float, default=0.1)
     parser.add_argument("--lambd", type=float, default=0.1)
+    
+    parser.add_argument("--seed", type=int, default=42, help="random seed")
 
     parser.add_argument("--w_triplet", type=float, default=1.0, help="weight for triplet loss")
     parser.add_argument("--w_photo_skt", type=float, default=1.0, help="weight for photo-sketch contrastive loss")
@@ -85,6 +82,8 @@ if __name__ == "__main__":
     parser.add_argument('--exp_name', type=str, default='Co_prompt')
     
     args = parser.parse_args()
+    seed_everything(args.seed)
+
     logger = TensorBoardLogger('tb_logs', name=args.exp_name)
     
     checkpoint_callback = ModelCheckpoint(
